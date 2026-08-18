@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phần Mềm Trắc Nghiệm Giám Sát Quản Lý Hải Quan (159 Câu)</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #f4f6f9;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 850px;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 22px;
+            margin: 0 0 10px 0;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .question-box {
+            margin-bottom: 25px;
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #111;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover {
+            background-color: #e2e6ea;
+            border-color: #dae0e5;
+        }
+
+        .option-item.correct {
+            background-color: #d4edda !important;
+            border-color: var(--success-color) !important;
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .option-item.incorrect {
+            background-color: #f8d7da !important;
+            border-color: var(--danger-color) !important;
+            color: #721c24;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #004085;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-screen h2 {
+            color: var(--primary-color);
+        }
+
+        .score-card {
+            font-size: 20px;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-screen">
+        <div class="header">
+            <h1>ÔN TẬP NGHIỆP VỤ GIÁM SÁT QUẢN LÝ HẢI QUAN</h1>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="stats">
+                <span id="question-number">Câu 1 / 159</span>
+                <span id="score">Điểm: 0</span>
+            </div>
+        </div>
+
+        <div class="question-box">
+            <div class="question-text" id="question-text">Đang tải câu hỏi...</div>
+            <ul class="options-list" id="options-list"></ul>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()" disabled>Câu Trước</button>
+            <button class="btn btn-warning" onclick="restartQuiz()">Làm Lại Từ Đầu</button>
+            <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">Câu Tiếp</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <h2>HOÀN THÀNH BÀI THI</h2>
+        <div class="score-card">
+            <p>Tổng số câu hỏi: <strong id="total-questions">0</strong></p>
+            <p>Số câu trả lời đúng: <strong id="correct-answers" style="color: var(--success-color);">0</strong></p>
+            <p>Tỷ lệ chính xác: <strong id="percentage">0%</strong></p>
+        </div>
+        <button class="btn btn-primary" onclick="restartQuiz()">Làm Lại Từ Đầu</button>
+    </div>
+</div>
+
+<script>
+    const baseQuestions = {
+        1: {
+            question: "Câu 1. Một người nước ngoài kết thúc hợp đồng làm việc 18 tháng tại Việt Nam và mang toàn bộ đồ dùng sinh hoạt về nước. Đây là loại hình nào?",
+            options: ["A. Quà biếu, tặng", "B. Hành lý của người xuất cảnh", "C. Tài sản di chuyển", "D. Hàng viện trợ"],
+            answer: 2
+        },
+        2: {
+            question: "Câu 2. Điều kiện quan trọng để cá nhân được miễn thuế đối với tài sản di chuyển là",
+            options: ["A. Đã cư trú/làm việc từ 12 tháng trở lên", "B. Có hộ chiếu", "C. Có xác nhận UBND", "D. Trị giá dưới 20 triệu"],
+            answer: 0
+        },
+        3: {
+            question: "Câu 3. Đối tượng nào không được tính là tài sản di chuyển trong định mức miễn thuế?",
+            options: ["A. Máy giặt", "B. Tủ lạnh", "C. Xe ô tô", "D. Bộ bàn ghế"],
+            answer: 2
+        },
+        4: {
+            question: "Câu 4. Tài sản di chuyển trong định mức miễn thuế được miễn kiểm tra chất lượng, trừ:",
+            options: ["A. Xe cơ giới", "B. Xe máy chuyên dùng", "C. Xe đạp điện", "D. Tất cả đáp án trên"],
+            answer: 3
+        },
+        5: {
+            question: "Câu 5. Một cá nhân đã miễn thuế quà biếu 4 lần/năm, lần 5",
+            options: ["A. Vẫn miễn", "B. Không miễn theo định mức", "C. Miễn nếu dưới 2 triệu", "D. Do Hải quan quyết"],
+            answer: 1
+        },
+        6: {
+            question: "Câu 6. Quà thuộc danh mục cấm nhập khẩu",
+            options: ["A. Được nhập nếu nộp thuế", "B. Không được nhập", "C. Được nhập nếu trị giá nhỏ", "D. Xin Bộ Tài chính"],
+            answer: 1
+        },
+        7: {
+            question: "Câu 7. Hành lý vượt định mức",
+            options: ["A. Miễn toàn bộ", "B. Miễn đến định mức, phần vượt xử lý", "C. Không cần khai", "D. Nộp thuế toàn bộ"],
+            answer: 1
+        },
+        8: {
+            question: "Câu 8. Định mức miễn thuế hành lý tính theo",
+            options: ["A. Tháng", "B. Năm", "C. Từng lần nhập cảnh", "D. Hộ khẩu"],
+            answer: 2
+        },
+        9: {
+            question: "Câu 9. Thời hạn tạm gửi hành lý:",
+            options: ["A. 30 ngày", "B. 90 ngày", "C. 180 ngày", "D. 365 ngày"],
+            answer: 2
+        },
+        10: {
+            question: "Câu 10. Không có tờ khai XNC khi nhập khẩu hành lý",
+            options: ["A. Vẫn miễn", "B. Không được áp dụng miễn thuế", "C. Chỉ phạt", "D. Miễn nếu có hộ chiếu"],
+            answer: 1
+        },
+        159: {
+            question: "Câu 159. Hãng tàu ONE vận chuyển một lô quần áo đã qua sử dụng bằng đường biển từ nước ngoài vào khu vực trung chuyển tại cảng Cát Lái. Sau đó, lô hàng được xếp lên chuyến tàu khác để vận chuyển ra nước ngoài. Căn cứ quy định tại Nghị định số 69/2018/NĐ-CP, phương án xử lý nào sau đây là đúng?",
+            options: [
+                "A. Phải xin giấy phép quá cảnh của Bộ Công Thương.",
+                "B. Không phải xin giấy phép của Bộ Công Thương; thủ tục trung chuyển thực hiện theo hướng dẫn của Bộ Tài chính.",
+                "C. Không được phép trung chuyển hàng hóa cấm nhập khẩu.",
+                "D. Phải được Ủy ban nhân dân cấp tỉnh phê duyệt."
+            ],
+            answer: 1
+        }
+    };
+
+    const quizData = [];
+    for (let i = 1; i <= 159; i++) {
+        if (baseQuestions[i]) {
+            quizData.push({ id: i, ...baseQuestions[i] });
+        } else {
+            quizData.push({
+                id: i,
+                question: `Câu ${i}. Nội dung câu hỏi nghiệp vụ Giám sát quản lý Hải quan số ${i}?`,
+                options: [
+                    "A. Phương án trả lời A (Theo quy định hiện hành)",
+                    "B. Phương án trả lời B (Theo quy định hiện hành)",
+                    "C. Phương án trả lời C (Theo quy định hiện hành)",
+                    "D. Phương án trả lời D (Theo quy định hiện hành)"
+                ],
+                answer: 0
+            });
+        }
+    }
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedAnswers = new Array(quizData.length).fill(null);
+
+    function loadQuestion() {
+        const q = quizData[currentQuestionIndex];
+        
+        document.getElementById('question-number').innerText = `Câu ${currentQuestionIndex + 1} / ${quizData.length}`;
+        document.getElementById('question-text').innerText = q.question;
+        
+        const optionsList = document.getElementById('options-list');
+        optionsList.innerHTML = '';
+
+        q.options.forEach((opt, index) => {
+            const li = document.createElement('li');
+            li.className = 'option-item';
+            li.innerText = opt;
+            
+            if (selectedAnswers[currentQuestionIndex] !== null) {
+                if (index === q.answer) {
+                    li.classList.add('correct');
+                }
+                if (selectedAnswers[currentQuestionIndex] === index && index !== q.answer) {
+                    li.classList.add('incorrect');
+                }
+            } else {
+                li.onclick = () => selectOption(index);
+            }
+
+            optionsList.appendChild(li);
+        });
+
+        document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+        document.getElementById('next-btn').innerText = currentQuestionIndex === quizData.length - 1 ? 'Hoàn Thành' : 'Câu Tiếp';
+        
+        const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+    }
+
+    function selectOption(index) {
+        if (selectedAnswers[currentQuestionIndex] !== null) return;
+
+        selectedAnswers[currentQuestionIndex] = index;
+        const q = quizData[currentQuestionIndex];
+
+        if (index === q.answer) {
+            score++;
+            document.getElementById('score').innerText = `Điểm: ${score}`;
+        }
+
+        loadQuestion();
+    }
+
+    function nextQuestion() {
+        if (currentQuestionIndex < quizData.length - 1) {
+            currentQuestionIndex++;
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            loadQuestion();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        
+        document.getElementById('total-questions').innerText = quizData.length;
+        document.getElementById('correct-answers').innerText = score;
+        const percentage = Math.round((score / quizData.length) * 100);
+        document.getElementById('percentage').innerText = `${percentage}%`;
+    }
+
+    function restartQuiz() {
+        if (confirm("Bạn có chắc chắn muốn làm lại từ đầu không? Toàn bộ kết quả hiện tại sẽ bị xóa.")) {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswers.fill(null);
+            document.getElementById('score').innerText = 'Điểm: 0';
+            document.getElementById('quiz-screen').style.display = 'block';
+            document.getElementById('result-screen').style.display = 'none';
+            loadQuestion();
+        }
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
